@@ -2,6 +2,7 @@
 
 from __future__ import annotations
 
+import re
 from pathlib import Path
 from types import SimpleNamespace
 from typing import Any
@@ -66,10 +67,13 @@ def _fake_summary() -> SimpleNamespace:
 
 def test_run_help_shows_ocr_options() -> None:
     runner = CliRunner()
-    res = runner.invoke(app, ["run", "--help"])
+    res = runner.invoke(
+        app, ["run", "--help"], env={"NO_COLOR": "1", "TERM": "dumb", "COLUMNS": "200"}
+    )
     assert res.exit_code == 0, res.output
-    assert "--ocr-backend" in res.output
-    assert "--ocr-command" in res.output
+    plain = re.sub(r"\x1b\[[0-9;]*m", "", res.output)
+    assert "--ocr-backend" in plain
+    assert "--ocr-command" in plain
 
 
 def test_ocr_list_shows_builtin_backends() -> None:

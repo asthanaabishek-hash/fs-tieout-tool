@@ -3,6 +3,7 @@
 from __future__ import annotations
 
 from decimal import Decimal
+import re
 from pathlib import Path
 from typing import Any
 
@@ -140,10 +141,13 @@ def test_index_html_has_tb_override_fields_and_no_external_urls(tmp_path: Path) 
 
 def test_cli_run_help_lists_tb_column_options() -> None:
     runner = CliRunner()
-    res = runner.invoke(app, ["run", "--help"])
+    res = runner.invoke(
+        app, ["run", "--help"], env={"NO_COLOR": "1", "TERM": "dumb", "COLUMNS": "200"}
+    )
     assert res.exit_code == 0, res.output
+    plain = re.sub(r"\x1b\[[0-9;]*m", "", res.stdout)
     for option in ("--tb-balance-col", "--tb-debit-col", "--tb-credit-col"):
-        assert option in res.stdout
+        assert option in plain
 
 
 def test_cli_run_rejects_conflicting_tb_column_overrides_cleanly(tmp_path: Path) -> None:
