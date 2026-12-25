@@ -1,0 +1,8 @@
+{
+  "company": "apex_distribution",
+  "variant": "clean",
+  "unit": "dollars",
+  "tolerance": "1",
+  "expected_exceptions": [],
+  "expected_rounding": []
+}

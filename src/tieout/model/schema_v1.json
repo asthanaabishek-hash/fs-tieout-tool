@@ -1,0 +1,1282 @@
+{
+  "$defs": {
+    "AJE": {
+      "additionalProperties": false,
+      "description": "An Adjusting Journal Entry booked after the TB was pulled.",
+      "properties": {
+        "id": {
+          "title": "Id",
+          "type": "string"
+        },
+        "entry_number": {
+          "title": "Entry Number",
+          "type": "string"
+        },
+        "description": {
+          "default": "",
+          "title": "Description",
+          "type": "string"
+        },
+        "status": {
+          "$ref": "#/$defs/AJEStatus",
+          "default": "posted"
+        },
+        "lines": {
+          "items": {
+            "$ref": "#/$defs/AJELine"
+          },
+          "title": "Lines",
+          "type": "array"
+        }
+      },
+      "required": [
+        "id",
+        "entry_number"
+      ],
+      "title": "AJE",
+      "type": "object"
+    },
+    "AJELine": {
+      "additionalProperties": false,
+      "description": "One debit or credit line within an Adjusting Journal Entry.",
+      "properties": {
+        "account_number": {
+          "title": "Account Number",
+          "type": "string"
+        },
+        "account_name": {
+          "default": "",
+          "title": "Account Name",
+          "type": "string"
+        },
+        "debit": {
+          "anyOf": [
+            {
+              "type": "number"
+            },
+            {
+              "type": "string"
+            }
+          ],
+          "default": "0",
+          "title": "Debit"
+        },
+        "credit": {
+          "anyOf": [
+            {
+              "type": "number"
+            },
+            {
+              "type": "string"
+            }
+          ],
+          "default": "0",
+          "title": "Credit"
+        },
+        "description": {
+          "default": "",
+          "title": "Description",
+          "type": "string"
+        },
+        "source_location": {
+          "anyOf": [
+            {
+              "$ref": "#/$defs/SourceLocation"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null
+        }
+      },
+      "required": [
+        "account_number"
+      ],
+      "title": "AJELine",
+      "type": "object"
+    },
+    "AJEStatus": {
+      "enum": [
+        "posted",
+        "proposed"
+      ],
+      "title": "AJEStatus",
+      "type": "string"
+    },
+    "BoundingBox": {
+      "additionalProperties": false,
+      "description": "PDF page bounding box in PDF points (origin top-left or standard pdfplumber coords).",
+      "properties": {
+        "x0": {
+          "title": "X0",
+          "type": "number"
+        },
+        "y0": {
+          "title": "Y0",
+          "type": "number"
+        },
+        "x1": {
+          "title": "X1",
+          "type": "number"
+        },
+        "y1": {
+          "title": "Y1",
+          "type": "number"
+        }
+      },
+      "required": [
+        "x0",
+        "y0",
+        "x1",
+        "y1"
+      ],
+      "title": "BoundingBox",
+      "type": "object"
+    },
+    "CheckResult": {
+      "additionalProperties": false,
+      "description": "Deterministic output of a single tie-out check.",
+      "properties": {
+        "id": {
+          "title": "Id",
+          "type": "string"
+        },
+        "check_type": {
+          "$ref": "#/$defs/CheckType"
+        },
+        "description": {
+          "title": "Description",
+          "type": "string"
+        },
+        "inputs": {
+          "items": {
+            "type": "string"
+          },
+          "title": "Inputs",
+          "type": "array"
+        },
+        "expected": {
+          "anyOf": [
+            {
+              "type": "number"
+            },
+            {
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Expected"
+        },
+        "actual": {
+          "anyOf": [
+            {
+              "type": "number"
+            },
+            {
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Actual"
+        },
+        "difference": {
+          "anyOf": [
+            {
+              "type": "number"
+            },
+            {
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Difference"
+        },
+        "status": {
+          "$ref": "#/$defs/CheckStatus"
+        },
+        "reason": {
+          "default": "",
+          "title": "Reason",
+          "type": "string"
+        },
+        "figure_ids": {
+          "items": {
+            "type": "string"
+          },
+          "title": "Figure Ids",
+          "type": "array"
+        },
+        "locations": {
+          "items": {
+            "$ref": "#/$defs/SourceLocation"
+          },
+          "title": "Locations",
+          "type": "array"
+        },
+        "mapping_id": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Mapping Id"
+        },
+        "tickmark_code": {
+          "default": "",
+          "title": "Tickmark Code",
+          "type": "string"
+        },
+        "tb_refs": {
+          "items": {
+            "type": "string"
+          },
+          "title": "Tb Refs",
+          "type": "array"
+        },
+        "metadata": {
+          "additionalProperties": true,
+          "title": "Metadata",
+          "type": "object"
+        }
+      },
+      "required": [
+        "id",
+        "check_type",
+        "description",
+        "status"
+      ],
+      "title": "CheckResult",
+      "type": "object"
+    },
+    "CheckStatus": {
+      "enum": [
+        "pass",
+        "pass_rounding",
+        "exception",
+        "not_performed"
+      ],
+      "title": "CheckStatus",
+      "type": "string"
+    },
+    "CheckType": {
+      "enum": [
+        "footing",
+        "cross_cast",
+        "note_to_face",
+        "fs_to_tb",
+        "tb_integrity",
+        "py_comparative",
+        "balance_sheet_balance",
+        "net_income_agreement",
+        "cash_agreement",
+        "rollforward",
+        "depreciation_agreement",
+        "retained_earnings",
+        "same_as"
+      ],
+      "title": "CheckType",
+      "type": "string"
+    },
+    "Column": {
+      "additionalProperties": false,
+      "description": "A column within a financial statement or note table.",
+      "properties": {
+        "id": {
+          "title": "Id",
+          "type": "string"
+        },
+        "index": {
+          "title": "Index",
+          "type": "integer"
+        },
+        "header": {
+          "title": "Header",
+          "type": "string"
+        },
+        "period": {
+          "$ref": "#/$defs/ColumnPeriod",
+          "default": "other"
+        },
+        "unit": {
+          "anyOf": [
+            {
+              "$ref": "#/$defs/PresentationUnit"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null
+        }
+      },
+      "required": [
+        "id",
+        "index",
+        "header"
+      ],
+      "title": "Column",
+      "type": "object"
+    },
+    "ColumnPeriod": {
+      "enum": [
+        "cy",
+        "py",
+        "opening",
+        "movement",
+        "closing",
+        "total",
+        "other"
+      ],
+      "title": "ColumnPeriod",
+      "type": "string"
+    },
+    "DecisionSource": {
+      "enum": [
+        "ai",
+        "human"
+      ],
+      "title": "DecisionSource",
+      "type": "string"
+    },
+    "Document": {
+      "additionalProperties": false,
+      "description": "Metadata and integrity hash for an ingested input file.",
+      "properties": {
+        "id": {
+          "title": "Id",
+          "type": "string"
+        },
+        "kind": {
+          "$ref": "#/$defs/DocumentKind"
+        },
+        "file_name": {
+          "title": "File Name",
+          "type": "string"
+        },
+        "file_path": {
+          "title": "File Path",
+          "type": "string"
+        },
+        "file_format": {
+          "$ref": "#/$defs/FileFormat"
+        },
+        "sha256": {
+          "title": "Sha256",
+          "type": "string"
+        },
+        "ingested_at": {
+          "format": "date-time",
+          "title": "Ingested At",
+          "type": "string"
+        },
+        "page_count": {
+          "anyOf": [
+            {
+              "type": "integer"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Page Count"
+        },
+        "metadata": {
+          "additionalProperties": true,
+          "title": "Metadata",
+          "type": "object"
+        }
+      },
+      "required": [
+        "id",
+        "kind",
+        "file_name",
+        "file_path",
+        "file_format",
+        "sha256"
+      ],
+      "title": "Document",
+      "type": "object"
+    },
+    "DocumentKind": {
+      "enum": [
+        "draft_fs",
+        "py_fs",
+        "trial_balance",
+        "aje",
+        "accounting_policies"
+      ],
+      "title": "DocumentKind",
+      "type": "string"
+    },
+    "Figure": {
+      "additionalProperties": false,
+      "description": "The atomic monetary figure extracted from a source document.",
+      "properties": {
+        "id": {
+          "title": "Id",
+          "type": "string"
+        },
+        "value": {
+          "anyOf": [
+            {
+              "type": "number"
+            },
+            {
+              "type": "string"
+            }
+          ],
+          "title": "Value"
+        },
+        "raw_text": {
+          "default": "",
+          "title": "Raw Text",
+          "type": "string"
+        },
+        "column": {
+          "$ref": "#/$defs/ColumnPeriod",
+          "default": "cy"
+        },
+        "column_header": {
+          "default": "",
+          "title": "Column Header",
+          "type": "string"
+        },
+        "label": {
+          "title": "Label",
+          "type": "string"
+        },
+        "section": {
+          "default": "",
+          "title": "Section",
+          "type": "string"
+        },
+        "statement_or_note_id": {
+          "default": "",
+          "title": "Statement Or Note Id",
+          "type": "string"
+        },
+        "table_id": {
+          "default": "",
+          "title": "Table Id",
+          "type": "string"
+        },
+        "row_id": {
+          "default": "",
+          "title": "Row Id",
+          "type": "string"
+        },
+        "col_id": {
+          "default": "",
+          "title": "Col Id",
+          "type": "string"
+        },
+        "source_location": {
+          "$ref": "#/$defs/SourceLocation"
+        },
+        "unit": {
+          "$ref": "#/$defs/PresentationUnit",
+          "default": "dollars"
+        },
+        "is_total": {
+          "default": false,
+          "title": "Is Total",
+          "type": "boolean"
+        },
+        "is_subtotal": {
+          "default": false,
+          "title": "Is Subtotal",
+          "type": "boolean"
+        },
+        "footnote_refs": {
+          "items": {
+            "type": "string"
+          },
+          "title": "Footnote Refs",
+          "type": "array"
+        },
+        "note_ref": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Note Ref"
+        }
+      },
+      "required": [
+        "id",
+        "value",
+        "label",
+        "source_location"
+      ],
+      "title": "Figure",
+      "type": "object"
+    },
+    "FileFormat": {
+      "enum": [
+        "pdf",
+        "docx",
+        "xlsx",
+        "csv"
+      ],
+      "title": "FileFormat",
+      "type": "string"
+    },
+    "Mapping": {
+      "additionalProperties": false,
+      "description": "An ID-to-ID relationship decided by AI or confirmed/edited by a human.",
+      "properties": {
+        "id": {
+          "title": "Id",
+          "type": "string"
+        },
+        "from_ids": {
+          "items": {
+            "type": "string"
+          },
+          "title": "From Ids",
+          "type": "array"
+        },
+        "to_ids": {
+          "items": {
+            "type": "string"
+          },
+          "title": "To Ids",
+          "type": "array"
+        },
+        "relation": {
+          "$ref": "#/$defs/MappingRelation"
+        },
+        "confidence": {
+          "maximum": 1.0,
+          "minimum": 0.0,
+          "title": "Confidence",
+          "type": "number"
+        },
+        "decided_by": {
+          "$ref": "#/$defs/DecisionSource",
+          "default": "ai"
+        },
+        "status": {
+          "$ref": "#/$defs/MappingStatus",
+          "default": "accepted"
+        },
+        "rationale": {
+          "default": "",
+          "title": "Rationale",
+          "type": "string"
+        },
+        "decided_at": {
+          "format": "date-time",
+          "title": "Decided At",
+          "type": "string"
+        },
+        "signs": {
+          "additionalProperties": {
+            "type": "integer"
+          },
+          "title": "Signs",
+          "type": "object"
+        },
+        "metadata": {
+          "additionalProperties": true,
+          "title": "Metadata",
+          "type": "object"
+        }
+      },
+      "required": [
+        "id",
+        "from_ids",
+        "to_ids",
+        "relation",
+        "confidence"
+      ],
+      "title": "Mapping",
+      "type": "object"
+    },
+    "MappingRelation": {
+      "enum": [
+        "fs_to_tb",
+        "note_to_face",
+        "py_comparative",
+        "same_as",
+        "footing",
+        "cross_cast",
+        "balance_sheet_equation",
+        "rollforward",
+        "retained_earnings",
+        "cash_agreement",
+        "net_income_agreement",
+        "depreciation_agreement"
+      ],
+      "title": "MappingRelation",
+      "type": "string"
+    },
+    "MappingStatus": {
+      "enum": [
+        "accepted",
+        "pending_review",
+        "rejected"
+      ],
+      "title": "MappingStatus",
+      "type": "string"
+    },
+    "Note": {
+      "additionalProperties": false,
+      "description": "A footnote / disclosure note to the financial statements.",
+      "properties": {
+        "id": {
+          "title": "Id",
+          "type": "string"
+        },
+        "document_id": {
+          "title": "Document Id",
+          "type": "string"
+        },
+        "number": {
+          "title": "Number",
+          "type": "string"
+        },
+        "title": {
+          "title": "Title",
+          "type": "string"
+        },
+        "text": {
+          "default": "",
+          "title": "Text",
+          "type": "string"
+        },
+        "table_ids": {
+          "items": {
+            "type": "string"
+          },
+          "title": "Table Ids",
+          "type": "array"
+        },
+        "pages": {
+          "items": {
+            "type": "integer"
+          },
+          "title": "Pages",
+          "type": "array"
+        }
+      },
+      "required": [
+        "id",
+        "document_id",
+        "number",
+        "title"
+      ],
+      "title": "Note",
+      "type": "object"
+    },
+    "PresentationUnit": {
+      "enum": [
+        "dollars",
+        "thousands",
+        "millions"
+      ],
+      "title": "PresentationUnit",
+      "type": "string"
+    },
+    "Row": {
+      "additionalProperties": false,
+      "description": "A row within a financial statement or note table.",
+      "properties": {
+        "id": {
+          "title": "Id",
+          "type": "string"
+        },
+        "index": {
+          "title": "Index",
+          "type": "integer"
+        },
+        "label": {
+          "title": "Label",
+          "type": "string"
+        },
+        "indent_level": {
+          "default": 0,
+          "title": "Indent Level",
+          "type": "integer"
+        },
+        "section": {
+          "default": "",
+          "title": "Section",
+          "type": "string"
+        },
+        "is_total": {
+          "default": false,
+          "title": "Is Total",
+          "type": "boolean"
+        },
+        "is_subtotal": {
+          "default": false,
+          "title": "Is Subtotal",
+          "type": "boolean"
+        },
+        "is_header": {
+          "default": false,
+          "title": "Is Header",
+          "type": "boolean"
+        },
+        "figure_ids": {
+          "items": {
+            "type": "string"
+          },
+          "title": "Figure Ids",
+          "type": "array"
+        }
+      },
+      "required": [
+        "id",
+        "index",
+        "label"
+      ],
+      "title": "Row",
+      "type": "object"
+    },
+    "RunSettings": {
+      "additionalProperties": false,
+      "description": "User configuration for a tie-out run.",
+      "properties": {
+        "reporting_date": {
+          "default": "",
+          "title": "Reporting Date",
+          "type": "string"
+        },
+        "py_date": {
+          "default": "",
+          "title": "Py Date",
+          "type": "string"
+        },
+        "unit": {
+          "$ref": "#/$defs/PresentationUnit",
+          "default": "dollars"
+        },
+        "tolerance": {
+          "anyOf": [
+            {
+              "type": "number"
+            },
+            {
+              "type": "string"
+            }
+          ],
+          "default": "1",
+          "title": "Tolerance"
+        },
+        "confidence_threshold": {
+          "default": 0.85,
+          "maximum": 1.0,
+          "minimum": 0.0,
+          "title": "Confidence Threshold",
+          "type": "number"
+        },
+        "provider": {
+          "default": "ollama",
+          "title": "Provider",
+          "type": "string"
+        },
+        "model": {
+          "default": "",
+          "title": "Model",
+          "type": "string"
+        },
+        "tb_balance_col": {
+          "default": "",
+          "title": "Tb Balance Col",
+          "type": "string"
+        },
+        "tb_debit_col": {
+          "default": "",
+          "title": "Tb Debit Col",
+          "type": "string"
+        },
+        "tb_credit_col": {
+          "default": "",
+          "title": "Tb Credit Col",
+          "type": "string"
+        },
+        "ocr_backend": {
+          "default": "",
+          "title": "Ocr Backend",
+          "type": "string"
+        },
+        "ocr_command": {
+          "default": "",
+          "title": "Ocr Command",
+          "type": "string"
+        }
+      },
+      "title": "RunSettings",
+      "type": "object"
+    },
+    "SourceLocation": {
+      "additionalProperties": false,
+      "description": "Exact source coordinates for a figure, account, or AJE line.",
+      "properties": {
+        "document_id": {
+          "title": "Document Id",
+          "type": "string"
+        },
+        "file_name": {
+          "title": "File Name",
+          "type": "string"
+        },
+        "page": {
+          "anyOf": [
+            {
+              "type": "integer"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Page"
+        },
+        "bbox": {
+          "anyOf": [
+            {
+              "$ref": "#/$defs/BoundingBox"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null
+        },
+        "sheet": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Sheet"
+        },
+        "cell": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Cell"
+        },
+        "docx_paragraph_index": {
+          "anyOf": [
+            {
+              "type": "integer"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Docx Paragraph Index"
+        },
+        "docx_table_index": {
+          "anyOf": [
+            {
+              "type": "integer"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Docx Table Index"
+        },
+        "docx_row_index": {
+          "anyOf": [
+            {
+              "type": "integer"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Docx Row Index"
+        },
+        "docx_col_index": {
+          "anyOf": [
+            {
+              "type": "integer"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Docx Col Index"
+        },
+        "rendered_pdf_page": {
+          "anyOf": [
+            {
+              "type": "integer"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Rendered Pdf Page"
+        },
+        "rendered_pdf_bbox": {
+          "anyOf": [
+            {
+              "$ref": "#/$defs/BoundingBox"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null
+        }
+      },
+      "required": [
+        "document_id",
+        "file_name"
+      ],
+      "title": "SourceLocation",
+      "type": "object"
+    },
+    "Statement": {
+      "additionalProperties": false,
+      "description": "A primary face financial statement.",
+      "properties": {
+        "id": {
+          "title": "Id",
+          "type": "string"
+        },
+        "document_id": {
+          "title": "Document Id",
+          "type": "string"
+        },
+        "statement_type": {
+          "$ref": "#/$defs/StatementType"
+        },
+        "title": {
+          "title": "Title",
+          "type": "string"
+        },
+        "unit": {
+          "$ref": "#/$defs/PresentationUnit",
+          "default": "dollars"
+        },
+        "table_ids": {
+          "items": {
+            "type": "string"
+          },
+          "title": "Table Ids",
+          "type": "array"
+        },
+        "pages": {
+          "items": {
+            "type": "integer"
+          },
+          "title": "Pages",
+          "type": "array"
+        }
+      },
+      "required": [
+        "id",
+        "document_id",
+        "statement_type",
+        "title"
+      ],
+      "title": "Statement",
+      "type": "object"
+    },
+    "StatementType": {
+      "enum": [
+        "balance_sheet",
+        "income_statement",
+        "comprehensive_income",
+        "equity",
+        "cash_flow",
+        "other"
+      ],
+      "title": "StatementType",
+      "type": "string"
+    },
+    "TBAccount": {
+      "additionalProperties": false,
+      "description": "A single account row from the current-year Trial Balance.",
+      "properties": {
+        "id": {
+          "title": "Id",
+          "type": "string"
+        },
+        "number": {
+          "title": "Number",
+          "type": "string"
+        },
+        "name": {
+          "title": "Name",
+          "type": "string"
+        },
+        "balance": {
+          "anyOf": [
+            {
+              "type": "number"
+            },
+            {
+              "type": "string"
+            }
+          ],
+          "title": "Balance"
+        },
+        "debit": {
+          "anyOf": [
+            {
+              "type": "number"
+            },
+            {
+              "type": "string"
+            }
+          ],
+          "default": "0",
+          "title": "Debit"
+        },
+        "credit": {
+          "anyOf": [
+            {
+              "type": "number"
+            },
+            {
+              "type": "string"
+            }
+          ],
+          "default": "0",
+          "title": "Credit"
+        },
+        "lead_sheet_ref": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Lead Sheet Ref"
+        },
+        "source_location": {
+          "anyOf": [
+            {
+              "$ref": "#/$defs/SourceLocation"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null
+        }
+      },
+      "required": [
+        "id",
+        "number",
+        "name",
+        "balance"
+      ],
+      "title": "TBAccount",
+      "type": "object"
+    },
+    "Table": {
+      "additionalProperties": false,
+      "description": "A structured table inside a Statement or Note.",
+      "properties": {
+        "id": {
+          "title": "Id",
+          "type": "string"
+        },
+        "title": {
+          "default": "",
+          "title": "Title",
+          "type": "string"
+        },
+        "document_id": {
+          "title": "Document Id",
+          "type": "string"
+        },
+        "statement_or_note_id": {
+          "default": "",
+          "title": "Statement Or Note Id",
+          "type": "string"
+        },
+        "unit": {
+          "$ref": "#/$defs/PresentationUnit",
+          "default": "dollars"
+        },
+        "columns": {
+          "items": {
+            "$ref": "#/$defs/Column"
+          },
+          "title": "Columns",
+          "type": "array"
+        },
+        "rows": {
+          "items": {
+            "$ref": "#/$defs/Row"
+          },
+          "title": "Rows",
+          "type": "array"
+        },
+        "page": {
+          "anyOf": [
+            {
+              "type": "integer"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Page"
+        },
+        "sheet": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Sheet"
+        }
+      },
+      "required": [
+        "id",
+        "document_id"
+      ],
+      "title": "Table",
+      "type": "object"
+    }
+  },
+  "additionalProperties": false,
+  "description": "Top-level canonical bundle representing a complete tie-out run.",
+  "properties": {
+    "schema_version": {
+      "default": "1.0.0",
+      "title": "Schema Version",
+      "type": "string"
+    },
+    "tool_version": {
+      "default": "0.1.0",
+      "title": "Tool Version",
+      "type": "string"
+    },
+    "run_id": {
+      "title": "Run Id",
+      "type": "string"
+    },
+    "created_at": {
+      "format": "date-time",
+      "title": "Created At",
+      "type": "string"
+    },
+    "settings": {
+      "$ref": "#/$defs/RunSettings"
+    },
+    "documents": {
+      "items": {
+        "$ref": "#/$defs/Document"
+      },
+      "title": "Documents",
+      "type": "array"
+    },
+    "statements": {
+      "items": {
+        "$ref": "#/$defs/Statement"
+      },
+      "title": "Statements",
+      "type": "array"
+    },
+    "notes": {
+      "items": {
+        "$ref": "#/$defs/Note"
+      },
+      "title": "Notes",
+      "type": "array"
+    },
+    "tables": {
+      "items": {
+        "$ref": "#/$defs/Table"
+      },
+      "title": "Tables",
+      "type": "array"
+    },
+    "figures": {
+      "items": {
+        "$ref": "#/$defs/Figure"
+      },
+      "title": "Figures",
+      "type": "array"
+    },
+    "tb_accounts": {
+      "items": {
+        "$ref": "#/$defs/TBAccount"
+      },
+      "title": "Tb Accounts",
+      "type": "array"
+    },
+    "ajes": {
+      "items": {
+        "$ref": "#/$defs/AJE"
+      },
+      "title": "Ajes",
+      "type": "array"
+    },
+    "mappings": {
+      "items": {
+        "$ref": "#/$defs/Mapping"
+      },
+      "title": "Mappings",
+      "type": "array"
+    },
+    "checks": {
+      "items": {
+        "$ref": "#/$defs/CheckResult"
+      },
+      "title": "Checks",
+      "type": "array"
+    }
+  },
+  "required": [
+    "run_id"
+  ],
+  "title": "TieOutRun",
+  "type": "object"
+}

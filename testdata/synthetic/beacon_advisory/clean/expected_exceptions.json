@@ -1,0 +1,8 @@
+{
+  "company": "beacon_advisory",
+  "variant": "clean",
+  "unit": "dollars",
+  "tolerance": "1",
+  "expected_exceptions": [],
+  "expected_rounding": []
+}

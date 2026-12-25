@@ -1,0 +1,77 @@
+{
+  "company": "crestline_manufacturing",
+  "variant": "planted_errors",
+  "unit": "thousands",
+  "tolerance": "1000",
+  "expected_exceptions": [
+    {
+      "check_type": "note_to_face",
+      "mapping_id": "m_n1_face",
+      "description": "Note 1 net receivables does not agree to Balance Sheet (planted)",
+      "expected_difference": "7000"
+    },
+    {
+      "check_type": "footing",
+      "mapping_id": "m_foot_assets",
+      "description": "Total Assets does not foot to asset components (planted)",
+      "expected_difference": "-7000"
+    },
+    {
+      "check_type": "balance_sheet_balance",
+      "mapping_id": "m_bs_bal",
+      "description": "Balance sheet does not balance due to Total Assets footing error",
+      "expected_difference": "5000"
+    },
+    {
+      "check_type": "cross_cast",
+      "mapping_id": "m_cc_end",
+      "description": "Equity statement ending common stock does not cross-cast (planted)",
+      "expected_difference": "-5000"
+    },
+    {
+      "check_type": "fs_to_tb",
+      "mapping_id": "m_tb_ar",
+      "description": "Balance Sheet AR misses posted AJE-01 (planted)",
+      "expected_difference": "12000"
+    },
+    {
+      "check_type": "py_comparative",
+      "mapping_id": "m_py_ar",
+      "description": "Draft PY comparative AR does not match PY FS (planted)",
+      "expected_difference": "5000"
+    },
+    {
+      "check_type": "net_income_agreement",
+      "mapping_id": "m_ni",
+      "description": "Net income on Cash Flow statement differs from Income Statement (planted)",
+      "expected_difference": "5000"
+    },
+    {
+      "check_type": "depreciation_agreement",
+      "mapping_id": "m_dep",
+      "description": "Depreciation on Cash Flow statement differs from PPE note (planted)",
+      "expected_difference": "5000"
+    },
+    {
+      "check_type": "rollforward",
+      "mapping_id": "m_rf_ppe",
+      "description": "PPE roll-forward movements fail due to planted opening error",
+      "expected_difference": "5000",
+      "subtype": "movements"
+    },
+    {
+      "check_type": "rollforward",
+      "mapping_id": "m_rf_ppe",
+      "description": "PPE roll-forward opening does not equal PY closing (planted)",
+      "expected_difference": "-5000",
+      "subtype": "opening_to_py_closing"
+    }
+  ],
+  "expected_rounding": [
+    {
+      "check_type": "note_to_face",
+      "mapping_id": "m_n5_face",
+      "description": "Note 5 revenue rounding-only difference within tolerance (planted)"
+    }
+  ]
+}

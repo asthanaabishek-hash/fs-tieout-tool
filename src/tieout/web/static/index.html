@@ -1,0 +1,873 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>tieout — Financial Statement Tie-Out</title>
+<style>
+  :root {
+    --bg: #f4f6f8; --card: #ffffff; --ink: #1c2733; --muted: #5b6b7a;
+    --accent: #2563eb; --accent-dark: #1d4ed8; --line: #d9e1e8;
+    --warn-bg: #fef3c7; --warn-line: #f59e0b; --warn-ink: #92400e;
+    --ok: #15803d; --rounding: #b45309; --exc: #b91c1c; --np: #475569;
+    --radius: 12px;
+  }
+  * { box-sizing: border-box; }
+  body {
+    margin: 0; font-family: -apple-system, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+    background: var(--bg); color: var(--ink); line-height: 1.45;
+  }
+  header {
+    background: var(--ink); color: #fff; padding: 20px 24px;
+  }
+  header h1 { margin: 0 0 4px; font-size: 1.5rem; }
+  header p { margin: 0; color: #c3d0dd; font-size: 0.92rem; }
+  .disclaimer-banner {
+    background: var(--warn-bg); border-bottom: 2px solid var(--warn-line);
+    color: var(--warn-ink); padding: 12px 24px; font-weight: 600; text-align: center;
+  }
+  main { max-width: 1080px; margin: 0 auto; padding: 24px 16px 64px; }
+  section {
+    background: var(--card); border: 1px solid var(--line); border-radius: var(--radius);
+    padding: 20px 22px; margin-bottom: 22px;
+  }
+  section h2 { margin: 0 0 4px; font-size: 1.15rem; }
+  section .hint { color: var(--muted); font-size: 0.9rem; margin: 0 0 16px; }
+  .step-num {
+    display: inline-block; background: var(--accent); color: #fff; border-radius: 999px;
+    width: 24px; height: 24px; text-align: center; line-height: 24px; font-size: 0.85rem;
+    margin-right: 8px; vertical-align: middle;
+  }
+  .dropzones { display: grid; grid-template-columns: repeat(auto-fit, minmax(170px, 1fr)); gap: 12px; }
+  .dropzone {
+    border: 2px dashed var(--line); border-radius: var(--radius); padding: 18px 12px;
+    text-align: center; cursor: pointer; background: #fbfcfd; transition: border-color .15s, background .15s;
+  }
+  .dropzone:hover, .dropzone.drag-over { border-color: var(--accent); background: #eff5ff; }
+  .dropzone .slot-label { font-weight: 700; display: block; margin-bottom: 6px; }
+  .dropzone .slot-file { color: var(--muted); font-size: 0.82rem; word-break: break-all; }
+  .dropzone input[type="file"] { display: none; }
+  .settings-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(200px, 1fr)); gap: 14px; }
+  .tb-overrides { margin-top: 16px; padding-top: 14px; border-top: 1px solid var(--line); }
+  .tb-overrides .hint { margin: 0 0 12px; }
+  label.field { display: block; font-size: 0.88rem; font-weight: 600; }
+  label.field span { display: block; margin-bottom: 5px; }
+  input[type="date"], input[type="text"], input[type="number"], select, textarea {
+    width: 100%; padding: 9px 10px; border: 1px solid var(--line); border-radius: 8px;
+    font: inherit; background: #fff; color: var(--ink);
+  }
+  textarea { min-height: 44px; resize: vertical; }
+  .privacy-warning {
+    margin-top: 14px; background: var(--warn-bg); border: 1px solid var(--warn-line);
+    border-left-width: 6px; border-radius: 8px; padding: 12px 14px; color: var(--warn-ink);
+  }
+  .privacy-warning strong { display: block; margin-bottom: 2px; }
+  .inspect-banner {
+    margin-top: 16px; background: var(--warn-bg); border: 1px solid var(--warn-line);
+    border-left-width: 6px; border-radius: 8px; padding: 12px 14px; color: var(--warn-ink);
+  }
+  .inspect-banner strong { display: block; margin-bottom: 4px; }
+  .inspect-banner p { margin: 0 0 8px; font-size: 0.92rem; }
+  .inspect-banner .inspect-actions { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 8px; }
+  .inspect-banner .inspect-note { font-size: 0.85rem; margin-top: 8px; }
+  .inspect-banner button { background: var(--warn-line); color: #fff; }
+  .inspect-banner button:hover { background: #d97706; }
+  .inspect-banner button.secondary { background: #fff7e6; color: var(--warn-ink); border: 1px solid var(--warn-line); }
+  .inspect-banner button.secondary:hover { background: #ffedcc; }
+  .ocr-settings { margin-top: 16px; padding-top: 14px; border-top: 1px solid var(--line); }
+  .ocr-settings .hint { margin: 0 0 12px; }
+  .ocr-hint { color: var(--muted); font-size: 0.82rem; margin-top: 5px; }
+  .run-warnings {
+    margin-top: 16px; background: var(--warn-bg); border: 1px solid var(--warn-line);
+    border-left-width: 6px; border-radius: 8px; padding: 12px 14px; color: var(--warn-ink);
+  }
+  .run-warnings .run-warning-title { font-weight: 700; margin: 0 0 4px; }
+  .run-warnings .run-warning-item { margin: 4px 0; font-size: 0.9rem; }
+  button {
+    font: inherit; font-weight: 600; border: 0; border-radius: 9px; padding: 10px 18px;
+    cursor: pointer; background: var(--accent); color: #fff;
+  }
+  button:hover { background: var(--accent-dark); }
+  button.secondary { background: #e8eef4; color: var(--ink); }
+  button.secondary:hover { background: #d7e1ec; }
+  button.danger { background: #fef2f2; color: var(--exc); border: 1px solid #fecaca; }
+  button.danger:hover { background: #fee2e2; }
+  button:disabled { opacity: .55; cursor: wait; }
+  .actions-row { display: flex; flex-wrap: wrap; gap: 10px; margin-top: 18px; align-items: center; }
+  #status-msg { color: var(--muted); font-size: 0.9rem; }
+  .cards { display: grid; grid-template-columns: repeat(auto-fit, minmax(150px, 1fr)); gap: 12px; }
+  .stat-card { border: 1px solid var(--line); border-radius: var(--radius); padding: 16px; text-align: center; }
+  .stat-card .stat-num { font-size: 2rem; font-weight: 800; line-height: 1.1; }
+  .stat-card .stat-label { color: var(--muted); font-weight: 600; font-size: 0.9rem; }
+  .stat-card.pass .stat-num { color: var(--ok); }
+  .stat-card.rounding .stat-num { color: var(--rounding); }
+  .stat-card.exceptions .stat-num { color: var(--exc); }
+  .stat-card.notperformed .stat-num { color: var(--np); }
+  .mapping-card { border: 1px solid var(--line); border-radius: var(--radius); padding: 16px; margin-bottom: 14px; }
+  .mapping-head { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; margin-bottom: 8px; }
+  .mapping-head .mid { font-family: ui-monospace, Consolas, monospace; font-weight: 700; }
+  .badge {
+    display: inline-block; padding: 2px 10px; border-radius: 999px; font-size: 0.8rem;
+    font-weight: 700; background: #e0eaff; color: var(--accent-dark);
+  }
+  .badge.low { background: #fef3c7; color: var(--warn-ink); }
+  .mapping-card .lbl { font-size: 0.88rem; margin: 2px 0; }
+  .mapping-card .lbl b { color: var(--muted); }
+  .mapping-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; margin-top: 12px; }
+  @media (max-width: 700px) { .mapping-grid { grid-template-columns: 1fr; } }
+  .mapping-card select { margin-top: 6px; }
+  .mapping-actions { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 14px; }
+  .downloads { display: flex; flex-wrap: wrap; gap: 10px; margin-top: 16px; }
+  .downloads a {
+    text-decoration: none; font-weight: 600; border-radius: 9px; padding: 10px 18px;
+    background: var(--ink); color: #fff; display: inline-block;
+  }
+  .downloads a.disabled { background: #cbd5e1; pointer-events: none; }
+  .empty { color: var(--muted); font-style: italic; }
+  .hidden { display: none !important; }
+</style>
+</head>
+<body>
+<header>
+  <h1>tieout</h1>
+  <p>Local financial statement tie-out — runs entirely on this machine at 127.0.0.1.</p>
+</header>
+<div class="disclaimer-banner" role="note">
+  This tool is not an audit and does not replace professional judgment.
+</div>
+
+<main>
+  <form id="run-form">
+    <!-- Step 1: Upload -->
+    <section id="section-upload">
+      <h2><span class="step-num">1</span>Upload</h2>
+      <p class="hint">Drag and drop files onto each slot, or click a slot to browse. Only the Draft FS is required.</p>
+      <div class="dropzones">
+        <div class="dropzone" data-field="draft_fs" tabindex="0">
+          <span class="slot-label">Draft FS *required</span>
+          <span class="slot-file">No file chosen</span>
+          <input type="file" name="draft_fs" id="file-draft_fs" accept=".pdf,.docx,.xlsx">
+        </div>
+        <div class="dropzone" data-field="py_fs" tabindex="0">
+          <span class="slot-label">Prior Year FS</span>
+          <span class="slot-file">No file chosen</span>
+          <input type="file" name="py_fs" id="file-py_fs" accept=".pdf,.docx,.xlsx">
+        </div>
+        <div class="dropzone" data-field="tb" tabindex="0">
+          <span class="slot-label">Trial Balance</span>
+          <span class="slot-file">No file chosen</span>
+          <input type="file" name="tb" id="file-tb" accept=".xlsx,.csv">
+        </div>
+        <div class="dropzone" data-field="aje" tabindex="0">
+          <span class="slot-label">AJEs</span>
+          <span class="slot-file">No file chosen</span>
+          <input type="file" name="aje" id="file-aje" accept=".xlsx,.csv">
+        </div>
+        <div class="dropzone" data-field="policies" tabindex="0">
+          <span class="slot-label">Accounting Policies</span>
+          <span class="slot-file">No file chosen</span>
+          <input type="file" name="policies" id="file-policies" accept=".pdf,.docx">
+        </div>
+      </div>
+      <div id="pdf-inspect-banner" class="inspect-banner hidden" role="status" aria-live="polite">
+        <strong id="pdf-inspect-title"></strong>
+        <p id="pdf-inspect-message"></p>
+        <div id="pdf-inspect-actions" class="inspect-actions"></div>
+        <p id="pdf-inspect-note" class="inspect-note"></p>
+      </div>
+    </section>
+
+    <!-- Step 2: Settings -->
+    <section id="section-settings">
+      <h2><span class="step-num">2</span>Settings</h2>
+      <div class="settings-grid">
+        <label class="field"><span>Reporting Date</span>
+          <input type="date" name="reporting_date" id="reporting_date">
+        </label>
+        <label class="field"><span>PY Date</span>
+          <input type="date" name="py_date" id="py_date">
+        </label>
+        <label class="field"><span>Presentation Unit</span>
+          <select name="unit" id="unit">
+            <option value="dollars" selected>Whole dollars ($)</option>
+            <option value="thousands">In thousands ($000s)</option>
+            <option value="millions">In millions ($M)</option>
+          </select>
+        </label>
+        <label class="field"><span>Rounding Tolerance (whole dollars)</span>
+          <input type="text" name="tolerance" id="tolerance" value="1" inputmode="decimal">
+        </label>
+        <label class="field"><span>AI Provider</span>
+          <select name="provider" id="provider">
+            <option value="ollama" selected>Ollama (local)</option>
+            <option value="gemini">Gemini (external)</option>
+            <option value="anthropic">Anthropic (external)</option>
+            <option value="openai">OpenAI (external)</option>
+          </select>
+        </label>
+        <label class="field"><span>Model</span>
+          <input type="text" name="model" id="model" placeholder="Optional override">
+        </label>
+        <label class="field"><span>Confidence Threshold</span>
+          <input type="number" name="confidence_threshold" id="confidence_threshold"
+                 value="0.85" min="0" max="1" step="0.01">
+        </label>
+      </div>
+      <div class="tb-overrides">
+        <p class="hint">Trial Balance column overrides (optional) — pin an exact column header or Excel column letter when the sheet has multiple candidate columns.</p>
+        <div class="settings-grid">
+          <label class="field"><span>TB Balance Column (optional)</span>
+            <input type="text" id="tb_balance_col" placeholder="e.g. New FINAL or col:G (auto if blank)">
+          </label>
+          <label class="field"><span>TB Debit Column (optional)</span>
+            <input type="text" id="tb_debit_col" placeholder="e.g. CY Debit or col:E">
+          </label>
+          <label class="field"><span>TB Credit Column (optional)</span>
+            <input type="text" id="tb_credit_col" placeholder="e.g. CY Credit or col:F">
+          </label>
+        </div>
+      </div>
+      <div class="ocr-settings">
+        <p class="hint">Optional local PDF / OCR engine — opt-in and offline. Leave on Built-in for born-digital PDFs and Office files.</p>
+        <div class="settings-grid">
+          <label class="field"><span>Local PDF / OCR Backend</span>
+            <select id="ocr_backend" name="ocr_backend">
+              <option value="">Built-in (no OCR — default)</option>
+              <option value="auto">Auto (use installed local OCR if scanned)</option>
+              <option value="rapidocr">RapidOCR</option>
+              <option value="docling">Docling</option>
+              <option value="tesseract">Tesseract</option>
+            </select>
+          </label>
+        </div>
+      </div>
+      <div class="privacy-warning hidden" id="privacy-warning" role="alert">
+        <strong>Privacy warning — external AI provider selected</strong>
+        <span id="privacy-warning-text">Redacted document structure and labels will be sent to the
+        selected external provider (gemini, anthropic, or openai) for mapping. Monetary amounts are
+        redacted from prompts, but statement headings and line descriptions will leave this machine.
+        Choose Ollama to keep everything fully local.</span>
+      </div>
+      <div class="actions-row">
+        <button type="submit" id="run-button">Run Tie-Out</button>
+        <span id="status-msg" aria-live="polite"></span>
+      </div>
+    </section>
+  </form>
+
+  <!-- Step 3: Review Queue -->
+  <section id="section-review">
+    <h2><span class="step-num">3</span>Review Queue</h2>
+    <p class="hint">Uncertain AI mappings need your decision. Accept the AI suggestion, edit the IDs, or reject it — then rerun the checks.</p>
+    <div id="review-queue"><p class="empty">No run yet. Upload files above and run the tie-out.</p></div>
+    <div class="actions-row">
+      <button type="button" id="rerun-button" class="secondary" disabled>Rerun Checks</button>
+      <span id="rerun-status" aria-live="polite"></span>
+    </div>
+  </section>
+
+  <!-- Step 4: Results -->
+  <section id="section-results">
+    <h2><span class="step-num">4</span>Results</h2>
+    <div class="cards">
+      <div class="stat-card pass"><div class="stat-num" id="count-pass">—</div><div class="stat-label">Pass</div></div>
+      <div class="stat-card rounding"><div class="stat-num" id="count-rounding">—</div><div class="stat-label">Rounding</div></div>
+      <div class="stat-card exceptions"><div class="stat-num" id="count-exceptions">—</div><div class="stat-label">Exceptions</div></div>
+      <div class="stat-card notperformed"><div class="stat-num" id="count-not-performed">—</div><div class="stat-label">Not Performed</div></div>
+    </div>
+    <div id="run-warnings" class="run-warnings hidden" role="alert"></div>
+    <div class="downloads">
+      <a href="#" id="download-excel" class="disabled">Download tieout_results.xlsx</a>
+      <a href="#" id="download-pdf" class="disabled">Download draft_fs_marked.pdf</a>
+    </div>
+    <p class="hint" style="margin-top:16px;">tieout_results.xlsx &middot; draft_fs_marked.pdf</p>
+    <div class="disclaimer-banner" style="border:1px solid var(--warn-line); border-radius:8px; margin-top:12px;" role="note">
+      This tool is not an audit and does not replace professional judgment.
+    </div>
+  </section>
+</main>
+
+<script>
+"use strict";
+let currentRunId = null;
+let currentFigures = [];
+let currentTbAccounts = [];
+let ocrBackends = [];
+let inspectSeq = 0;
+const OCR_BASE_LABELS = {
+  "": "Built-in (no OCR — default)",
+  auto: "Auto (use installed local OCR if scanned)",
+  rapidocr: "RapidOCR",
+  docling: "Docling",
+  tesseract: "Tesseract"
+};
+
+function el(tag, cls, text) {
+  const n = document.createElement(tag);
+  if (cls) n.className = cls;
+  if (text !== undefined) n.textContent = text;
+  return n;
+}
+function setStatus(msg) { document.getElementById("status-msg").textContent = msg || ""; }
+function parseIds(value) {
+  return value.split(",").map(function (s) { return s.trim(); }).filter(Boolean);
+}
+function addId(input, select) {
+  const id = select.value;
+  if (!id) return;
+  const ids = parseIds(input.value);
+  if (ids.indexOf(id) === -1) ids.push(id);
+  input.value = ids.join(", ");
+  select.value = "";
+}
+
+/* Dropzones */
+document.querySelectorAll(".dropzone").forEach(function (zone) {
+  const input = zone.querySelector("input[type=file]");
+  const label = zone.querySelector(".slot-file");
+  function showFile() {
+    label.textContent = (input.files && input.files.length) ? input.files[0].name : "No file chosen";
+    if (input.id === "file-draft_fs") { inspectDraftSelection(); }
+  }
+  zone.addEventListener("click", function () { input.click(); });
+  zone.addEventListener("keydown", function (e) {
+    if (e.key === "Enter" || e.key === " ") { e.preventDefault(); input.click(); }
+  });
+  input.addEventListener("change", showFile);
+  ["dragenter", "dragover"].forEach(function (ev) {
+    zone.addEventListener(ev, function (e) { e.preventDefault(); zone.classList.add("drag-over"); });
+  });
+  ["dragleave", "dragend"].forEach(function (ev) {
+    zone.addEventListener(ev, function () { zone.classList.remove("drag-over"); });
+  });
+  zone.addEventListener("drop", function (e) {
+    e.preventDefault();
+    zone.classList.remove("drag-over");
+    if (e.dataTransfer && e.dataTransfer.files && e.dataTransfer.files.length) {
+      input.files = e.dataTransfer.files;
+      showFile();
+    }
+  });
+});
+
+/* OCR backends + pre-flight PDF inspection */
+const ocrBackendSelect = document.getElementById("ocr_backend");
+
+function ocrBackendByName(name) {
+  return ocrBackends.find(function (b) { return b.name === name; }) || null;
+}
+
+function syncOcrOptionLabels() {
+  const sel = ocrBackendSelect;
+  const current = sel.value;
+  const desired = Object.keys(OCR_BASE_LABELS);
+  ocrBackends.forEach(function (b) {
+    if (desired.indexOf(b.name) === -1) desired.push(b.name);
+  });
+  Array.from(sel.options).forEach(function (opt) {
+    if (desired.indexOf(opt.value) === -1) sel.removeChild(opt);
+  });
+  desired.forEach(function (name) {
+    let opt = null;
+    for (let i = 0; i < sel.options.length; i++) {
+      if (sel.options[i].value === name) { opt = sel.options[i]; break; }
+    }
+    if (!opt) {
+      opt = document.createElement("option");
+      opt.value = name;
+      sel.appendChild(opt);
+    }
+    const info = ocrBackendByName(name);
+    const base = OCR_BASE_LABELS[name] || (info && info.display_name) || name;
+    let suffix = "";
+    if (info && name !== "command") {
+      if (info.available) suffix = " (Installed)";
+      else if (info.installable) suffix = " (Not installed — ~" + info.approx_size_mb + " MB)";
+      else suffix = " (Not installed)";
+    }
+    opt.textContent = base + suffix;
+  });
+  sel.value = current;
+  if (sel.value !== current) sel.value = "";
+}
+
+async function refreshOcrBackends() {
+  try {
+    const resp = await fetch("/api/ocr/backends");
+    if (!resp.ok) return;
+    const data = await resp.json();
+    ocrBackends = Array.isArray(data.backends) ? data.backends : [];
+    syncOcrOptionLabels();
+  } catch (err) {
+    /* Offline metadata refresh failure is non-fatal; built-in options remain usable. */
+  }
+}
+
+function selectOcrBackend(name, notice) {
+  ocrBackendSelect.value = name;
+  if (ocrBackendSelect.value !== name) {
+    const opt = document.createElement("option");
+    opt.value = name;
+    opt.textContent = name;
+    ocrBackendSelect.appendChild(opt);
+    ocrBackendSelect.value = name;
+  }
+  if (notice) setStatus(notice);
+}
+
+function hideInspectBanner() {
+  document.getElementById("pdf-inspect-banner").classList.add("hidden");
+  document.getElementById("pdf-inspect-actions").innerHTML = "";
+}
+
+async function installOcrFromUi(backendName, sizeLabel, button) {
+  const confirmed = window.confirm(
+    "Download and install the local " + backendName + " OCR backend (" + sizeLabel + ") " +
+    "using pip?\n\nThis requires internet access to download the package into this Python " +
+    "environment. Client documents are never uploaded."
+  );
+  if (!confirmed) return null;
+  const oldText = button.textContent;
+  button.disabled = true;
+  button.textContent = "Installing " + backendName + "…";
+  try {
+    const resp = await fetch("/api/ocr/install", {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({ backend: backendName, consent: true })
+    });
+    const data = await resp.json().catch(function () { return {}; });
+    if (!resp.ok) throw new Error(data.detail || ("Install failed (" + resp.status + ")"));
+    if (Array.isArray(data.backends)) {
+      ocrBackends = data.backends;
+      syncOcrOptionLabels();
+    } else {
+      await refreshOcrBackends();
+    }
+    if (data.ok) {
+      selectOcrBackend(backendName, data.message || ("Installed " + backendName + "."));
+    } else {
+      setStatus("Install failed: " + (data.message || "unknown error"));
+    }
+    return data;
+  } catch (err) {
+    setStatus("Install error: " + err.message);
+    return null;
+  } finally {
+    button.disabled = false;
+    button.textContent = oldText;
+  }
+}
+
+function addInstalledBackendButtons(actions, installed, note) {
+  (installed || []).forEach(function (name) {
+    if (name === "command") return;
+    const info = ocrBackendByName(name);
+    const display = (info && info.display_name) || name;
+    const btn = el("button", "secondary", "Use " + display);
+    btn.type = "button";
+    btn.addEventListener("click", function () {
+      selectOcrBackend(
+        name,
+        "Selected local OCR backend: " + display +
+        ". Processing stays local on this machine."
+      );
+      note.textContent =
+        "Consent notice: selecting a local OCR backend processes this PDF and its extracted " +
+        "text locally; nothing is uploaded to the internet.";
+    });
+    actions.appendChild(btn);
+  });
+}
+
+function showInspectBanner(data) {
+  if (
+    !data || !data.is_pdf ||
+    (data.layout_mode !== "scanned" && data.layout_mode !== "borderless_digital")
+  ) {
+    hideInspectBanner();
+    return;
+  }
+  const banner = document.getElementById("pdf-inspect-banner");
+  const titleEl = document.getElementById("pdf-inspect-title");
+  const messageEl = document.getElementById("pdf-inspect-message");
+  const actions = document.getElementById("pdf-inspect-actions");
+  const note = document.getElementById("pdf-inspect-note");
+  actions.innerHTML = "";
+  note.textContent = "";
+
+  if (data.layout_mode === "scanned") {
+    titleEl.textContent = "Scanned PDF detected — OCR is required";
+    const pages = data.page_count || 0;
+    const scanned = data.scanned_pages || 0;
+    messageEl.textContent =
+      (data.file_name || "This PDF") + " looks scanned (" + scanned + "/" + pages +
+      " page(s) with no embedded text layer). tieout will not silently guess at the " +
+      "figures. Choose an installed local OCR backend below or explicitly install one. " +
+      "Uploading the original .docx draft (if available) is always preferred.";
+    addInstalledBackendButtons(actions, data.installed_backends, note);
+    const installed = data.installed_backends || [];
+    if (installed.indexOf("rapidocr") === -1) {
+      const installBtn = el(
+        "button",
+        null,
+        "Download & Install RapidOCR (~25 MB local ONNX)"
+      );
+      installBtn.type = "button";
+      installBtn.addEventListener("click", function () {
+        installOcrFromUi("rapidocr", "~25 MB local ONNX", installBtn);
+      });
+      actions.appendChild(installBtn);
+    }
+    note.textContent =
+      "Consent notice: installing a backend downloads open-source packages with pip and " +
+      "uses internet access. OCR runs locally; verify material figures against the source. " +
+      "Prefer uploading the .docx draft when available.";
+  } else {
+    titleEl.textContent = "Borderless tables detected";
+    messageEl.textContent =
+      "No encoded PDF table gridlines detected (borderless tables). You can proceed " +
+      "without OCR using the built-in heuristic parser (results may be less accurate than " +
+      ".docx), or choose/install a local layout engine (e.g., Docling).";
+    const proceedBtn = el("button", "secondary", "Proceed without OCR (built-in parser)");
+    proceedBtn.type = "button";
+    proceedBtn.addEventListener("click", function () {
+      selectOcrBackend("", "Using the built-in heuristic parser without OCR.");
+      hideInspectBanner();
+    });
+    actions.appendChild(proceedBtn);
+    addInstalledBackendButtons(actions, data.installed_backends, note);
+    const installed = data.installed_backends || [];
+    if (installed.indexOf("docling") === -1) {
+      const installBtn = el("button", null, "Download & Install Docling (~650 MB)");
+      installBtn.type = "button";
+      installBtn.addEventListener("click", function () {
+        installOcrFromUi("docling", "~650 MB local layout engine", installBtn);
+      });
+      actions.appendChild(installBtn);
+    }
+    note.textContent =
+      "Uploading the original .docx draft is always preferred for best table fidelity. " +
+      "Consent notice: installing Docling downloads a large local package using internet access.";
+  }
+  banner.classList.remove("hidden");
+}
+
+async function inspectDraftSelection() {
+  const input = document.getElementById("file-draft_fs");
+  const file = input.files && input.files[0];
+  if (!file || !file.name.toLowerCase().endsWith(".pdf")) {
+    hideInspectBanner();
+    return;
+  }
+  const seq = ++inspectSeq;
+  const fd = new FormData();
+  fd.append("file", file, file.name);
+  try {
+    const resp = await fetch("/api/pdf/inspect", { method: "POST", body: fd });
+    if (seq !== inspectSeq) return;
+    const data = await resp.json().catch(function () { return {}; });
+    if (!resp.ok || seq !== inspectSeq) {
+      hideInspectBanner();
+      return;
+    }
+    showInspectBanner(data);
+  } catch (err) {
+    if (seq === inspectSeq) hideInspectBanner();
+  }
+}
+
+refreshOcrBackends();
+
+/* Auto-sync default rounding tolerance when presentation unit changes */
+const unitSelect = document.getElementById("unit");
+const toleranceInput = document.getElementById("tolerance");
+const defaultTolByUnit = { dollars: "1", thousands: "1000", millions: "1000000" };
+unitSelect.addEventListener("change", function () {
+  const cur = toleranceInput.value.trim();
+  if (!cur || cur === "1" || cur === "1000" || cur === "1000000") {
+    toleranceInput.value = defaultTolByUnit[unitSelect.value] || "1";
+  }
+});
+
+/* Privacy warning */
+const providerSelect = document.getElementById("provider");
+const privacyWarning = document.getElementById("privacy-warning");
+const privacyText = document.getElementById("privacy-warning-text");
+function updatePrivacyWarning() {
+  const p = providerSelect.value;
+  if (p && p !== "ollama") {
+    privacyWarning.classList.remove("hidden");
+    privacyText.textContent =
+      "Redacted document structure and labels will be sent to the external provider '" + p +
+      "' for AI mapping. Monetary amounts are redacted from prompts, but statement headings and " +
+      "line descriptions will leave this machine. Choose Ollama to keep everything fully local.";
+  } else {
+    privacyWarning.classList.add("hidden");
+  }
+}
+providerSelect.addEventListener("change", updatePrivacyWarning);
+updatePrivacyWarning();
+
+function renderSummary(summary) {
+  if (!summary) return;
+  document.getElementById("count-pass").textContent = summary.passed;
+  document.getElementById("count-rounding").textContent = summary.rounding;
+  document.getElementById("count-exceptions").textContent = summary.exceptions;
+  document.getElementById("count-not-performed").textContent = summary.not_performed;
+}
+
+function renderDownloads(data) {
+  const excel = document.getElementById("download-excel");
+  const pdf = document.getElementById("download-pdf");
+  const urls = data.download_urls || {};
+  excel.href = urls.excel || ("/api/runs/" + data.run_id + "/download/excel");
+  pdf.href = urls.pdf || ("/api/runs/" + data.run_id + "/download/pdf");
+  excel.classList.remove("disabled");
+  pdf.classList.remove("disabled");
+}
+
+function buildCandidateSelect(candidates, onPick) {
+  const sel = el("select");
+  const placeholder = el("option", null, "Pick a candidate…");
+  placeholder.value = "";
+  sel.appendChild(placeholder);
+  candidates.forEach(function (c) {
+    const opt = el("option", null, c.label || c.id);
+    opt.value = c.id;
+    sel.appendChild(opt);
+  });
+  sel.addEventListener("change", function () { onPick(sel); });
+  return sel;
+}
+
+async function doReview(mappingId, action, fromInput, toInput, signsInput, rationaleInput, statusEl) {
+  if (!currentRunId) return;
+  const body = { action: action, rationale: rationaleInput.value || null };
+  if (action === "edit") {
+    body.from_ids = parseIds(fromInput.value);
+    body.to_ids = parseIds(toInput.value);
+    const negIds = parseIds(signsInput.value);
+    const signsObj = {};
+    negIds.forEach(function (id) { signsObj[id] = -1; });
+    body.signs = signsObj;
+  }
+  statusEl.textContent = "Saving decision…";
+  try {
+    const resp = await fetch("/api/runs/" + currentRunId + "/review/" + mappingId, {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify(body)
+    });
+    if (!resp.ok) {
+      const err = await resp.json().catch(function () { return {}; });
+      throw new Error(err.detail || ("Request failed (" + resp.status + ")"));
+    }
+    const data = await resp.json();
+    statusEl.textContent = "Saved. " + (data.pending_count || 0) + " mapping(s) still pending review.";
+    renderSummary(data.summary);
+    renderReviewQueue(data.pending_mappings || []);
+  } catch (err) {
+    statusEl.textContent = "Error: " + err.message;
+  }
+}
+
+function renderReviewQueue(pending) {
+  const container = document.getElementById("review-queue");
+  container.innerHTML = "";
+  if (!pending || !pending.length) {
+    container.appendChild(el("p", "empty", "No mappings pending review."));
+    return;
+  }
+  pending.forEach(function (m) {
+    const card = el("div", "mapping-card");
+    const head = el("div", "mapping-head");
+    head.appendChild(el("span", "mid", m.mapping_id || m.id));
+    const conf = Math.round((m.confidence || 0) * 100);
+    head.appendChild(el("span", "badge" + (conf < 85 ? " low" : ""), "Confidence " + conf + "%"));
+    head.appendChild(el("span", "badge", m.relation || ""));
+    card.appendChild(head);
+
+    const fromLbl = el("p", "lbl");
+    const fromB = el("b", null, "From (AI suggestion): ");
+    fromLbl.appendChild(fromB);
+    fromLbl.appendChild(document.createTextNode((m.from_labels || []).join("; ") || (m.from_ids || []).join(", ")));
+    card.appendChild(fromLbl);
+
+    const toLbl = el("p", "lbl");
+    const toB = el("b", null, "To (AI suggestion): ");
+    toLbl.appendChild(toB);
+    toLbl.appendChild(document.createTextNode((m.to_labels || []).join("; ") || (m.to_ids || []).join(", ")));
+    card.appendChild(toLbl);
+
+    if (m.rationale) {
+      const rat = el("p", "lbl");
+      const ratB = el("b", null, "Rationale: ");
+      rat.appendChild(ratB);
+      rat.appendChild(document.createTextNode(m.rationale));
+      card.appendChild(rat);
+    }
+
+    const grid = el("div", "mapping-grid");
+    const fromWrap = el("div");
+    const fromLabel = el("label", "field", "From IDs");
+    const fromInput = document.createElement("input");
+    fromInput.type = "text";
+    fromInput.value = (m.from_ids || []).join(", ");
+    fromLabel.appendChild(fromInput);
+    fromWrap.appendChild(fromLabel);
+    const fromSelect = buildCandidateSelect(currentFigures, function (sel) { addId(fromInput, sel); });
+    fromWrap.appendChild(fromSelect);
+
+    const toWrap = el("div");
+    const toLabel = el("label", "field", "To IDs");
+    const toInput = document.createElement("input");
+    toInput.type = "text";
+    toInput.value = (m.to_ids || []).join(", ");
+    toLabel.appendChild(toInput);
+    toWrap.appendChild(toLabel);
+    const toCandidates = currentTbAccounts.concat(currentFigures);
+    const toSelect = buildCandidateSelect(toCandidates, function (sel) { addId(toInput, sel); });
+    toWrap.appendChild(toSelect);
+    grid.appendChild(fromWrap);
+    grid.appendChild(toWrap);
+    card.appendChild(grid);
+
+    const signsWrap = el("div");
+    signsWrap.style.marginTop = "10px";
+    const signsLabel = el("label", "field", "Negated / Credit-Normal IDs (optional, comma-separated)");
+    const signsInput = document.createElement("input");
+    signsInput.type = "text";
+    const negList = Object.keys(m.signs || {}).filter(function (k) { return m.signs[k] === -1; });
+    signsInput.value = negList.join(", ");
+    signsLabel.appendChild(signsInput);
+    signsWrap.appendChild(signsLabel);
+    card.appendChild(signsWrap);
+
+    const ratWrap = el("div");
+    ratWrap.style.marginTop = "12px";
+    const ratLabel = el("label", "field", "Rationale (your note)");
+    const ratInput = document.createElement("textarea");
+    ratInput.value = m.rationale || "";
+    ratLabel.appendChild(ratInput);
+    ratWrap.appendChild(ratLabel);
+    card.appendChild(ratWrap);
+
+    const statusEl = el("span", null, "");
+    statusEl.style.marginLeft = "8px";
+    const actions = el("div", "mapping-actions");
+    const acceptBtn = el("button", null, "Accept");
+    acceptBtn.type = "button";
+    acceptBtn.addEventListener("click", function () {
+      doReview(m.mapping_id || m.id, "accept", fromInput, toInput, signsInput, ratInput, statusEl);
+    });
+    const editBtn = el("button", "secondary", "Save Edit");
+    editBtn.type = "button";
+    editBtn.addEventListener("click", function () {
+      doReview(m.mapping_id || m.id, "edit", fromInput, toInput, signsInput, ratInput, statusEl);
+    });
+    const rejectBtn = el("button", "danger", "Reject");
+    rejectBtn.type = "button";
+    rejectBtn.addEventListener("click", function () {
+      doReview(m.mapping_id || m.id, "reject", fromInput, toInput, signsInput, ratInput, statusEl);
+    });
+    actions.appendChild(acceptBtn);
+    actions.appendChild(editBtn);
+    actions.appendChild(rejectBtn);
+    actions.appendChild(statusEl);
+    card.appendChild(actions);
+    container.appendChild(card);
+  });
+}
+
+function renderWarnings(data) {
+  const box = document.getElementById("run-warnings");
+  box.innerHTML = "";
+  const warnings = Array.isArray(data.warnings) ? data.warnings.slice() : [];
+  if (data.ocr_used && !warnings.some(function (w) { return /OCR/i.test(String(w)); })) {
+    warnings.unshift(
+      "OCR extraction was used for this run. Because OCR can misread digits or signs, " +
+      "verify material figures against the source document."
+    );
+  }
+  if (!warnings.length) {
+    box.classList.add("hidden");
+    return;
+  }
+  box.appendChild(el("p", "run-warning-title", "Warnings / OCR notice"));
+  warnings.forEach(function (w) {
+    box.appendChild(el("p", "run-warning-item", String(w)));
+  });
+  box.classList.remove("hidden");
+}
+
+function renderRun(data) {
+  currentRunId = data.run_id;
+  currentFigures = data.figures || (data.candidates && data.candidates.figures) || [];
+  currentTbAccounts = data.tb_accounts || (data.candidates && data.candidates.tb_accounts) || [];
+  renderSummary(data.summary);
+  renderWarnings(data);
+  renderDownloads(data);
+  renderReviewQueue(data.pending_mappings || []);
+  document.getElementById("rerun-button").disabled = !currentRunId;
+  document.getElementById("section-review").scrollIntoView({ behavior: "smooth" });
+}
+
+/* Run */
+document.getElementById("run-form").addEventListener("submit", async function (e) {
+  e.preventDefault();
+  const draftInput = document.getElementById("file-draft_fs");
+  if (!draftInput.files || !draftInput.files.length) {
+    setStatus("Please choose a Draft FS file first.");
+    return;
+  }
+  const btn = document.getElementById("run-button");
+  btn.disabled = true;
+  setStatus("Running tie-out… this can take a moment.");
+  try {
+    const formData = new FormData(e.target);
+    ["tb_balance_col", "tb_debit_col", "tb_credit_col", "ocr_backend"].forEach(function (field) {
+      const input = document.getElementById(field);
+      formData.set(field, input ? input.value.trim() : "");
+    });
+    const resp = await fetch("/api/runs", { method: "POST", body: formData });
+    if (!resp.ok) {
+      const err = await resp.json().catch(function () { return {}; });
+      throw new Error(err.detail || ("Request failed (" + resp.status + ")"));
+    }
+    const data = await resp.json();
+    renderRun(data);
+    const pending = (data.pending_mappings || []).length;
+    setStatus("Run complete: " + data.run_id + " — " + pending + " mapping(s) pending review.");
+  } catch (err) {
+    setStatus("Error: " + err.message);
+  } finally {
+    btn.disabled = false;
+  }
+});
+
+/* Rerun */
+document.getElementById("rerun-button").addEventListener("click", async function () {
+  if (!currentRunId) return;
+  const statusEl = document.getElementById("rerun-status");
+  const btn = document.getElementById("rerun-button");
+  btn.disabled = true;
+  statusEl.textContent = "Rerunning checks (no AI calls)…";
+  try {
+    const resp = await fetch("/api/runs/" + currentRunId + "/rerun", { method: "POST" });
+    if (!resp.ok) {
+      const err = await resp.json().catch(function () { return {}; });
+      throw new Error(err.detail || ("Request failed (" + resp.status + ")"));
+    }
+    const data = await resp.json();
+    renderRun(data);
+    statusEl.textContent = "Rerun complete.";
+  } catch (err) {
+    statusEl.textContent = "Error: " + err.message;
+  } finally {
+    btn.disabled = false;
+  }
+});
+</script>
+</body>
+</html>

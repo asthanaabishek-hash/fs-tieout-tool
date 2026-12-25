@@ -1,0 +1,16 @@
+# Build & Model Attribution Log (v0.1.0)
+
+Per Section 8 of the project build specification, this log records which model implemented each module across Milestones M0 through M7. All worker models were free/open-source models via OpenCode at zero additional cost.
+
+| Milestone | Scope / Modules | Model / Role |
+|---|---|---|
+| **M0 — Foundation** | Repo scaffold, Apache 2.0 `LICENSE`, CI workflow (`.github/workflows/ci.yml`), frozen canonical data model (`src/tieout/model/`), `tests/unit/test_model.py` | **Lead — Gemini Neon** (`antigravity/gemini-4-neon`) |
+| **M1 — Tie Engine** | Pure-Python deterministic tie engine — all 13 checks (`src/tieout/engine/`), `tests/unit/test_engine_checks.py`, `tests/unit/test_m1_xlsx_smoke.py` | **Lead — Gemini Neon** (`antigravity/gemini-4-neon`) |
+| **M2 — Synthetic Test Data & Harness** | Synthetic company generator (`tools/generate_synthetic.py`, `tools/synthetic_renderers.py`), recall/precision harness (`tools/harness.py`), `tests/unit/test_synthetic_harness.py` | **Worker C — Muse Ember 1.1 Free** (`opencode/muse-ember-1.1-free`); reviewed & unit banners refined by **Lead — Gemini Neon** |
+| **M3 — Ingestion** | Deterministic number parser, PDF/DOCX/XLSX/CSV extraction with coordinates, scanned-PDF detection, LibreOffice + ReportLab PDF conversion (`src/tieout/ingest/`), `tests/unit/test_numbers.py`, `tests/unit/test_ingest.py` | **Lead — Gemini Neon** (`antigravity/gemini-4-neon`) |
+| **M4 — AI Mapping, Review Queue & CLI** | Strict JSON + No-Numbers validator, prompts, config, localhost-only `OllamaProvider`, review queue, pipeline orchestrator, CLI (`src/tieout/mapping/`, `src/tieout/pipeline.py`, `src/tieout/cli.py`), `tests/unit/test_mapping_and_cli.py` | **Lead — Gemini Neon** (`antigravity/gemini-4-neon`) |
+| **M5 — Excel Workbook Writer** | 9-sheet formatted Excel writer (`src/tieout/outputs/excel_writer.py`), `tests/unit/test_excel_writer.py` | **Worker A — Muse Ember 1.1 Free** (`opencode/muse-ember-1.1-free`); reviewed & integrated by **Lead — Gemini Neon** |
+| **M5 — Marked-Up PDF Renderer** | Legend page, coordinate tickmarks, exception annotations (`src/tieout/outputs/pdf_markup.py`), `tests/unit/test_pdf_markup.py` | **Worker D — Big Pickle Free** (`opencode/big-pickle`); reviewed & badge/dash handling refined by **Lead — Gemini Neon** |
+| **M6 — Local Web UI** | Thin localhost FastAPI app & zero-CDN offline HTML UI (`src/tieout/web/app.py`, `src/tieout/web/static/index.html`), `tests/unit/test_web_ui.py` | **Worker B — Muse Ember 1.1 Free** (`opencode/muse-ember-1.1-free`); reviewed & wired into `tieout ui` by **Lead — Gemini Neon** |
+| **M6 — Extra API-Key Providers** | `GeminiProvider`, `AnthropicProvider`, `OpenAIProvider` (`src/tieout/mapping/api_providers.py`), `tests/unit/test_api_providers.py` | **Worker D — Big Pickle Free** (`opencode/big-pickle`); reviewed & registered by **Lead — Gemini Neon** |
+| **M7 — Hardening & Release** | Privacy network isolation tests (`tests/unit/test_privacy_network.py`), 18-run PDF/DOCX/XLSX end-to-end synthetic suite (`tests/integration/test_e2e_synthetic_formats.py`), SEC 10-K borderless layout stress test (`tests/integration/test_sec_stress.py`), live Ollama integration stub (`tests/integration/test_ollama_live.py`), final `README.md` & `MODEL_LOG.md` | **Lead — Gemini Neon** (`antigravity/gemini-4-neon`) |

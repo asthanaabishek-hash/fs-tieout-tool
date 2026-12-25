@@ -1,0 +1,16 @@
+Account,Name,Lead Sheet,Debit,Credit
+1010,Cash,LS-A,153000,0
+1200,"Accounts Receivable, gross",LS-B,152000,0
+1210,Allowance for Doubtful Accounts,LS-B,0,16000
+1300,Inventory,LS-C,239000,0
+1500,"Property and Equipment, net",LS-E,450000,0
+2010,Accounts Payable,LS-L,0,95000
+2100,Operating Lease Liabilities,LS-M,0,35000
+2500,Long-Term Debt,LS-N,0,265000
+3010,Common Stock,LS-Q,0,200000
+3200,Retained Earnings (opening less dividends),LS-Q,0,150000
+4000,Revenue,LS-R,0,1850000
+5000,Cost of Goods Sold,LS-S,1140000,0
+6100,Operating Expenses,LS-T,360000,0
+6200,Depreciation Expense,LS-E,55000,0
+6300,Income Tax Expense,LS-U,62000,0

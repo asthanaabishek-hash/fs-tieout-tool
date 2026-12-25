@@ -1,0 +1,7 @@
+Entry,Status,Account,Debit,Credit,Description
+AJE-01,posted,1010,7000,0,Customer wire received 12/31
+AJE-01,posted,1200,0,7000,Customer wire received 12/31
+AJE-02,posted,5000,10000,0,Year-end accrual
+AJE-02,posted,1300,0,10000,Year-end accrual
+PAJE-01,proposed,6100,15000,0,Unposted bonus accrual
+PAJE-01,proposed,2010,0,15000,Unposted bonus accrual

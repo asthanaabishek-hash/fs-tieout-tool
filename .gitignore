@@ -1,0 +1,69 @@
+# Python & packaging
+__pycache__/
+*.py[cod]
+*$py.class
+*.egg-info/
+dist/
+build/
+.eggs/
+
+# Virtual environments
+.venv/
+venv/
+env/
+ENV/
+
+# Testing, linting & type caches
+.pytest_cache/
+.mypy_cache/
+.ruff_cache/
+.coverage
+.coverage.*
+htmlcov/
+
+# Secrets & local config
+.env
+.env.*
+tieout.toml
+*.pem
+*.key
+
+# Local ML / OCR models & weights
+models/
+.ollama/
+.huggingface/
+*.gguf
+*.ggml
+*.onnx
+*.safetensors
+*.pt
+*.pth
+*.bin
+
+# Run outputs & temporary files
+results/
+tmp/
+*.tmp
+stored_inputs/
+run.json
+tieout_results.xlsx
+draft_fs_marked.pdf
+_base_draft.pdf
+
+# Client documents (ignore everywhere by default; allow only made-up sample data)
+*.pdf
+*.xlsx
+*.xlsm
+*.xls
+*.docx
+*.doc
+*.csv
+!testdata/
+!testdata/synthetic/
+!testdata/synthetic/**
+
+# OS & editors
+.DS_Store
+Thumbs.db
+.vscode/
+.idea/

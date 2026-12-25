@@ -1,0 +1,8 @@
+{
+  "company": "crestline_manufacturing",
+  "variant": "clean",
+  "unit": "thousands",
+  "tolerance": "1000",
+  "expected_exceptions": [],
+  "expected_rounding": []
+}
